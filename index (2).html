@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知識定着テスト｜情緒の安定した女性は存在しない</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a35;
+    --accent: #c8a96e;
+    --accent2: #e8c98e;
+    --text: #f0ece4;
+    --text-muted: #8a8490;
+    --correct: #4caf7d;
+    --incorrect: #e05c5c;
+    --selected: rgba(200,169,110,.18);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    width: 100%;
+    background: linear-gradient(160deg, #16101a 0%, #0d0d0f 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(200,169,110,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: .15em;
+    color: var(--accent);
+    border: 1px solid rgba(200,169,110,.4);
+    padding: 4px 14px;
+    border-radius: 100px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(18px, 4.5vw, 28px);
+    font-weight: 900;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--text-muted); font-size: 13px; font-weight: 300; }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    width: 100%; max-width: 720px;
+    padding: 24px 24px 0;
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    padding-bottom: 12px;
+  }
+  .progress-info {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--text-muted);
+    margin-bottom: 6px; letter-spacing: .05em;
+  }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── QUIZ AREA (scroll all questions) ── */
+  .quiz-area {
+    width: 100%; max-width: 720px;
+    padding: 16px 24px 120px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 22px 20px;
+    animation: fadeUp .3s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  /* result states */
+  .q-card.answered-correct { border-color: rgba(76,175,125,.45); }
+  .q-card.answered-incorrect { border-color: rgba(224,92,92,.45); }
+
+  .q-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .q-num-badge {
+    flex-shrink: 0;
+    font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    color: var(--accent);
+    border: 1px solid rgba(200,169,110,.35);
+    padding: 3px 9px; border-radius: 99px;
+  }
+  .q-status-icon {
+    margin-left: auto;
+    font-size: 18px;
+    display: none;
+  }
+  .q-card.answered-correct .q-status-icon { display: inline; }
+  .q-card.answered-incorrect .q-status-icon { display: inline; }
+
+  .q-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px; font-weight: 700; line-height: 1.85;
+    margin-bottom: 16px;
+  }
+
+  /* ── OPTIONS ── */
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: border-color .18s, background .18s, transform .12s;
+    text-align: left;
+    color: var(--text);
+    font-size: 13.5px; line-height: 1.7;
+    font-family: 'Noto Sans JP', sans-serif;
+    width: 100%;
+  }
+  .opt:hover:not(.locked) {
+    border-color: var(--accent);
+    background: rgba(200,169,110,.07);
+    transform: translateX(2px);
+  }
+  .opt.selected:not(.locked) {
+    border-color: var(--accent);
+    background: var(--selected);
+  }
+  .opt-letter {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--border);
+    font-size: 11px; font-weight: 700;
+    color: var(--text-muted);
+    transition: background .18s, color .18s;
+    margin-top: 1px;
+  }
+  .opt.selected:not(.locked) .opt-letter { background: var(--accent); color: #1a1208; }
+
+  /* locked (after submit) */
+  .opt.locked { cursor: default; pointer-events: none; }
+  .opt.lock-correct { border-color: var(--correct); background: rgba(76,175,125,.1); }
+  .opt.lock-correct .opt-letter { background: var(--correct); color: #fff; }
+  .opt.lock-incorrect { border-color: var(--incorrect); background: rgba(224,92,92,.1); }
+  .opt.lock-incorrect .opt-letter { background: var(--incorrect); color: #fff; }
+  .opt.lock-dim { opacity: .4; }
+
+  /* feedback label */
+  .q-feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12.5px; line-height: 1.65;
+    display: none;
+    animation: fadeUp .25s ease;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.fb-correct { background: rgba(76,175,125,.1); border: 1px solid rgba(76,175,125,.28); color: #85e0b0; }
+  .q-feedback.fb-incorrect { background: rgba(224,92,92,.08); border: 1px solid rgba(224,92,92,.28); color: #f0a0a0; }
+
+  /* unanswered highlight */
+  .q-card.unanswered { border-color: #c8a96e; animation: shake .3s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* ── SUBMIT BTN ── */
+  .submit-wrap {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    padding: 16px 24px;
+    background: rgba(13,13,15,.94);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: center;
+    z-index: 20;
+  }
+  .btn-submit {
+    width: 100%; max-width: 480px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 10px;
+    color: #1a1208;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer; letter-spacing: .05em;
+    transition: opacity .2s, transform .15s;
+  }
+  .btn-submit:hover { opacity: .88; transform: translateY(-1px); }
+  .btn-submit:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn-submit.retry-mode {
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+  }
+  .btn-submit.retry-mode:hover { background: rgba(200,169,110,.1); }
+
+  /* ── RESULT BANNER ── */
+  .result-banner {
+    display: none;
+    width: 100%; max-width: 720px;
+    padding: 0 24px 8px;
+    animation: fadeUp .4s ease;
+  }
+  .result-banner.show { display: block; }
+  .result-inner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    text-align: center;
+  }
+  .r-emoji { font-size: 48px; margin-bottom: 12px; }
+  .r-score {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 48px; font-weight: 900;
+    color: var(--accent); line-height: 1;
+    margin-bottom: 6px;
+  }
+  .r-label { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }
+  .r-msg { font-size: 14px; line-height: 1.8; }
+  .r-bars { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 0; text-align: left; }
+  .rbar-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); }
+  .rbar-label { width: 44px; flex-shrink: 0; }
+  .rbar-track { flex: 1; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .rbar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .6s ease .2s; }
+  .rbar-val { width: 30px; text-align: right; flex-shrink: 0; }
+
+  /* ── ANSWER COUNTER (fixed top-right) ── */
+  .answer-counter {
+    position: fixed; top: 16px; right: 16px; z-index: 30;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 12px; color: var(--text-muted);
+    pointer-events: none;
+  }
+  .answer-counter span { color: var(--accent); font-weight: 700; }
+
+  @media (max-width: 480px) {
+    .q-text { font-size: 14px; }
+    .opt { font-size: 13px; padding: 11px 13px; }
+    .hero h1 { font-size: 17px; }
+    .r-score { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">知識定着確認テスト</div>
+  <h1>「情緒の安定した女性は<span>存在しない</span>」<br>理解度チェック</h1>
+  <p>全20問を回答してから採点してください</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="prog-text">回答済み 0 / 20</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="result-banner" id="result-banner">
+  <div class="result-inner">
+    <div class="r-emoji" id="r-emoji">🎉</div>
+    <div class="r-score" id="r-score">20/20</div>
+    <div class="r-label">正解数 / 全問題数</div>
+    <div class="r-msg" id="r-msg"></div>
+    <div class="r-bars">
+      <div class="rbar-row"><span class="rbar-label">正解率</span><div class="rbar-track"><div class="rbar-fill" id="bar-c" style="width:0%"></div></div><span class="rbar-val" id="bar-c-v">0%</span></div>
+      <div class="rbar-row"><span class="rbar-label">不正解</span><div class="rbar-track"><div class="rbar-fill" id="bar-w" style="width:0%;background:var(--incorrect)"></div></div><span class="rbar-val" id="bar-w-v">0%</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="quiz-area" id="quiz-area"></div>
+
+<div class="answer-counter" id="ans-counter">回答済み <span id="ans-count">0</span> / 20</div>
+
+<div class="submit-wrap">
+  <button class="btn-submit" id="btn-submit" onclick="handleSubmit()">採点する（全問回答後に有効）</button>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q:"多くの男性の墓標に刻まれた警句として紹介されている内容はどれですか？", opts:["容姿の美しい女性と結婚せよ","情緒が安定した女性と結婚すべきだ","自立した女性を結婚相手に選べ","共働きの女性と結婚せよ"], ans:1 },
+  { q:"情緒が安定した女性を探し求める男性が陥るリスクは何とされていますか？", opts:["離婚率が高まる","経済的に困窮する","結婚できずに末代になる","浮気をされる"], ans:2 },
+  { q:"一般的な恋愛・婚活市場における「情緒の安定した女性」の希少性について、どう述べられていますか？", opts:["探せば意外と見つかる","20代なら多く存在する","ほぼ皆無（成約済み）である","努力次第で出会える"], ans:2 },
+  { q:"ソースの主張として、女性の情緒の「デフォルト（基本状態）」はどう表現されていますか？", opts:["常に穏やかで安定している","基本的にうっすら不機嫌で情緒不安定である","男性よりも論理的である","環境に関わらず一定である"], ans:1 },
+  { q:"情緒の安定した女性について、ソースが提示する「救済のある事実」は何ですか？", opts:["歳をとれば自然に安定する","情緒が安定した女性は「つくる」ことができる","薬で解決できる","趣味があれば安定する"], ans:1 },
+  { q:"世の中で「情緒が安定している」ように見える女性の多くは、どのようになると説明されていますか？", opts:["生まれつきの性格である","良い教育を受けた結果である","男性（パートナー）によって「躾けられた」結果である","職場環境が良いからである"], ans:2 },
+  { q:"妻に振り回されている先輩や上司について、どのように記述するのが適切だとしていますか？", opts:["運が悪かった人びと","妻を情緒安定した女性に育てることができなかった人びと","経済力がない人びと","優しすぎる人びと"], ans:1 },
+  { q:"不機嫌な妻に対し、夫が機嫌を取ったり謝ったりする行為の効果はどう述べられていますか？", opts:["妻の情緒を安定させる","夫婦仲が円満になる","逆効果であり、情緒不安定性を苛烈化させる","妻の感謝を引き出す"], ans:2 },
+  { q:"女性の情緒安定性と相関関係にあるとされる要素は何ですか？", opts:["男性の年収","男性の家事分担率","「強い男」からの支配","男性の学歴"], ans:2 },
+  { q:"女性の情緒不安定性が高まる場面として正しいものはどれですか？", opts:["親密な男性に「弱い男」を感じる時","仕事が忙しい時","貯金が増えた時","男性が家事を手伝った時"], ans:0 },
+  { q:"癇癪持ちだった女性が、特定の男性と交際して情緒不安定が治った理由は何とされていますか？", opts:["男性が優しく慰め続けたから","男性が家計をすべて任せたから","強い支配（わからせ）を与えられたから","男性が一切怒らなかったから"], ans:2 },
+  { q:"情緒不安定な女性が深層心理で求めているものとして挙げられているのはどれですか？", opts:["自由と平等","力強い抱擁と支配","論理的な説明","高価なプレゼント"], ans:1 },
+  { q:"理不尽な八つ当たりをされた際、男性が持つべき「覚悟」として適切な表現はどれですか？", opts:["嵐が過ぎ去るのを待つ忍耐","相手より鋭い牙を持っていることを教えられる準備","すぐに実家に帰る決断","100%自分が悪いと認める潔さ"], ans:1 },
+  { q:"「最悪の手段」と批判されている日本の夫婦の習慣は何ですか？", opts:["週末の外出","お小遣い制","苗字の変更","寝室を分けること"], ans:1 },
+  { q:"「お小遣い制」が女性に悪影響を与える理由として、女性が嫌う何を満たしてしまうからですか？", opts:["「贅沢をすること」と「暇な時間」","「結果責任を負うこと」と「弱い男の傍にいること」","「家事」と「育児」","「貯金」と「節約」"], ans:1 },
+  { q:"著者は「お小遣い制」をどのような言葉で表現していますか？", opts:["家族の絆","経済的DV","効率的な管理","愛の形"], ans:1 },
+  { q:"交際相手の情緒が安定していない場合、すぐに別れるべきではない理由は何ですか？", opts:["別れると慰謝料が発生するから","情緒安定性は男性の関わりによる可塑性（変化する性質）があるから","次の相手が見つからないから","相手がかわいそうだから"], ans:1 },
+  { q:"情緒安定した女性を探すことと、自分でつくること、どちらが効率的だとされていますか？", opts:["探すほうが楽である","どちらも同じくらい大変である","自分の手でつくるほうがトータルの時間も労力も低い","運に任せるのが一番である"], ans:2 },
+  { q:"多くの女性に対し、情緒を安定させるために必要な「支配力」の程度はどれくらいですか？", opts:["常に暴力が必要である","ほどほどにイニシアティブをとるくらいで十分である","24時間監視する必要がある","言葉での支配は不要である"], ans:1 },
+  { q:"著者が考える「男の結婚」とは何ですか？", opts:["理想の女性を追い求め続けること","自分でオアシスを掘り当てる（妻を育てる）覚悟を持つこと","妻の奴隷になること","独身貴族を貫くこと"], ans:1 },
+];
+
+const LETTERS = ['A','B','C','D'];
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+let submitted = false;
+
+function buildQuiz() {
+  const area = document.getElementById('quiz-area');
+  area.innerHTML = '';
+  QUESTIONS.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `q-${qi}`;
+    card.style.animationDelay = `${qi * 0.03}s`;
+
+    const header = `
+      <div class="q-header">
+        <span class="q-num-badge">Q${String(qi+1).padStart(2,'0')}</span>
+        <span class="q-status-icon" id="icon-${qi}"></span>
+      </div>
+      <div class="q-text">${q.q}</div>
+    `;
+
+    const optsHtml = q.opts.map((o, oi) => `
+      <button class="opt" id="opt-${qi}-${oi}" onclick="selectOpt(${qi},${oi})">
+        <span class="opt-letter">${LETTERS[oi]}</span>
+        <span>${o}</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = header + `<div class="opts">${optsHtml}</div>` + `<div class="q-feedback" id="fb-${qi}"></div>`;
+    area.appendChild(card);
+  });
+  updateProgress();
+}
+
+function selectOpt(qi, oi) {
+  if (submitted) return;
+
+  // deselect previous
+  if (userAnswers[qi] !== null) {
+    document.getElementById(`opt-${qi}-${userAnswers[qi]}`).classList.remove('selected');
+  }
+  userAnswers[qi] = oi;
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+
+  // remove unanswered highlight
+  document.getElementById(`q-${qi}`).classList.remove('unanswered');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  const total = QUESTIONS.length;
+  const pct = Math.round(answered / total * 100);
+  document.getElementById('prog-text').textContent = `回答済み ${answered} / ${total}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('ans-count').textContent = answered;
+
+  const btn = document.getElementById('btn-submit');
+  if (!submitted) {
+    if (answered === total) {
+      btn.disabled = false;
+      btn.textContent = '採点する →';
+    } else {
+      btn.disabled = true;
+      btn.textContent = `採点する（残り ${total - answered} 問）`;
+    }
+  }
+}
+
+function handleSubmit() {
+  if (submitted) {
+    // retry
+    userAnswers = new Array(QUESTIONS.length).fill(null);
+    submitted = false;
+    document.getElementById('result-banner').classList.remove('show');
+    document.getElementById('btn-submit').className = 'btn-submit';
+    buildQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  // check all answered
+  const unanswered = userAnswers.map((a,i) => a === null ? i : -1).filter(i => i >= 0);
+  if (unanswered.length > 0) {
+    unanswered.forEach(qi => {
+      const card = document.getElementById(`q-${qi}`);
+      card.classList.remove('unanswered');
+      void card.offsetWidth; // reflow for re-animation
+      card.classList.add('unanswered');
+    });
+    // scroll to first unanswered
+    document.getElementById(`q-${unanswered[0]}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  submitted = true;
+  let correct = 0;
+
+  QUESTIONS.forEach((q, qi) => {
+    const chosen = userAnswers[qi];
+    const isCorrect = chosen === q.ans;
+    if (isCorrect) correct++;
+
+    const card = document.getElementById(`q-${qi}`);
+    card.classList.add(isCorrect ? 'answered-correct' : 'answered-incorrect');
+
+    const icon = document.getElementById(`icon-${qi}`);
+    icon.textContent = isCorrect ? '✅' : '❌';
+
+    // lock all opts
+    q.opts.forEach((_, oi) => {
+      const btn = document.getElementById(`opt-${qi}-${oi}`);
+      btn.classList.add('locked');
+      btn.classList.remove('selected');
+      if (oi === q.ans) {
+        btn.classList.add('lock-correct');
+      } else if (oi === chosen && !isCorrect) {
+        btn.classList.add('lock-incorrect');
+      } else {
+        btn.classList.add('lock-dim');
+      }
+    });
+
+    // feedback
+    const fb = document.getElementById(`fb-${qi}`);
+    if (isCorrect) {
+      fb.className = 'q-feedback fb-correct show';
+      fb.textContent = '✅ 正解です。';
+    } else {
+      fb.className = 'q-feedback fb-incorrect show';
+      fb.textContent = `❌ 不正解。正解は「${LETTERS[q.ans]}. ${q.opts[q.ans]}」でした。`;
+    }
+  });
+
+  // show result banner
+  const total = QUESTIONS.length;
+  const pct = Math.round(correct / total * 100);
+  const wpct = 100 - pct;
+
+  document.getElementById('r-score').textContent = `${correct}/${total}`;
+
+  let emoji, msg;
+  if (pct === 100) { emoji = '🏆'; msg = '満点！完璧な理解です。'; }
+  else if (pct >= 80) { emoji = '🎯'; msg = '素晴らしい。ほぼ全ての内容を正確に把握できています。'; }
+  else if (pct >= 60) { emoji = '📖'; msg = '合格ライン突破。不正解の問題を中心に復習しましょう。'; }
+  else { emoji = '💪'; msg = 'もう一度テキストを読み直してから再挑戦しましょう。'; }
+
+  document.getElementById('r-emoji').textContent = emoji;
+  document.getElementById('r-msg').textContent = msg;
+  document.getElementById('bar-c').style.width = pct + '%';
+  document.getElementById('bar-c-v').textContent = pct + '%';
+  document.getElementById('bar-w').style.width = wpct + '%';
+  document.getElementById('bar-w-v').textContent = wpct + '%';
+
+  const banner = document.getElementById('result-banner');
+  banner.classList.add('show');
+  banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // update progress bar to 100%
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('prog-text').textContent = `採点完了 ${correct} / ${total} 正解`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+
+  // change submit btn
+  const btn = document.getElementById('btn-submit');
+  btn.className = 'btn-submit retry-mode';
+  btn.disabled = false;
+  btn.textContent = 'もう一度挑戦する';
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
